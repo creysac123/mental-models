@@ -1,4 +1,5 @@
 ---
+import { gs } from '@/lib/game/strings';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTopics, getLessons } from '@/lib/content';
 import { getRoadmapSummaries, roadmapHref } from '@/lib/roadmaps';
@@ -35,6 +36,7 @@ const lessonHrefs = lessons.map((l) => localizePath(`/${l.topicSlug}/${l.lessonS
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a href={firstLessonHref} class="brutal-btn min-h-12 bg-brand-700 px-6 py-3 text-sm text-white hover:bg-brand-800">{t('hero.cta.start')} <span aria-hidden="true">→</span></a>
         <a href={catalogHref} class="inline-flex min-h-12 items-center rounded-pill px-4 py-3 text-sm font-semibold text-ink-700 transition-colors hover:bg-surface-sunken hover:text-brand-700">{t('hero.cta.catalog')}</a>
+        <a href={localizePath('/play', lang)} class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 py-3 text-sm font-semibold text-ink-800 ring-1 ring-brand-200 transition-colors hover:bg-brand-50">🎮 {gs(lang).hub}</a>
       </div>
       <p class="mt-6 text-sm text-ink-500">{t('home.access')}</p>
       <dl class="mt-9 flex flex-wrap gap-x-8 gap-y-4">

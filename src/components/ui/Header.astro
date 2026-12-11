@@ -13,6 +13,7 @@ import {
   languages,
   type Lang,
 } from '@/i18n/utils';
+import { GameHUD } from '@/components/react/game/GameHUD';
 
 interface Props {
   lang?: Lang;
@@ -57,11 +58,12 @@ const langLinks = (
         height="32"
         class="h-7 w-7 shrink-0 rounded-[0.6rem] sm:h-8 sm:w-8"
       />
-      <span>{t('brand.title')}</span>
+      <span class="hidden min-[400px]:inline">{t('brand.title')}</span>
     </a>
 
     <!-- Nav -->
     <nav aria-label={t('nav.primary')} class="flex shrink-0 items-center gap-1 sm:gap-3">
+      <GameHUD client:load lang={lang} />
       {
         links.map((link) => (
           <a

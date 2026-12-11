@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { emitGame, reportAnswer } from '@/lib/game/bus';
 import { cx } from '@/components/react/cx';
 import { hash, seededShuffle } from '@/components/react/shuffle';
 import type { MCQOption } from '@/components/react/MCQ';
@@ -171,6 +172,7 @@ export function FinalExam({
     Array.from({ length: total }, () => undefined),
   );
   const [finished, setFinished] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
 
   const q = prepared[current];
   const isLocked = locked[current] !== undefined;
@@ -207,11 +209,28 @@ export function FinalExam({
       next[current] = isAllCorrect;
       return next;
     });
+    const authored = [...q.normalized].sort((a, b) => a.index - b.index);
+    reportAnswer(rootRef.current, {
+      kind: 'exam',
+      id: String(hash(q.question)),
+      correct: isAllCorrect,
+      mcq: {
+        question: q.question,
+        options: authored.map((o) => o.text),
+        correct: authored.filter((o) => o.correct).map((o) => o.index),
+        explanation: q.explanation,
+      },
+    });
   };
 
   const advance = () => {
     if (isLast) {
       setFinished(true);
+      const finalScore = locked.filter((r) => r === true).length;
+      emitGame(
+        { type: 'exam', score: finalScore, total, passed: finalScore / total >= passPercent / 100 },
+        rootRef.current,
+      );
     } else {
       setCurrent((c) => c + 1);
       setSelected(new Set());
@@ -234,6 +253,8 @@ export function FinalExam({
 
   return (
     <section
+      ref={rootRef}
+      data-game-exercise=""
       aria-label={title ?? ariaLabel}
       className={cx(
         'brutal-lg bg-surface-muted p-5 sm:p-6',

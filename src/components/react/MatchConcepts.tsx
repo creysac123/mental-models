@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { reportAnswer } from '@/lib/game/bus';
 import { cx } from '@/components/react/cx';
 import { hash, seededShuffle } from '@/components/react/shuffle';
 
@@ -89,6 +90,7 @@ export function MatchConcepts({
   );
   const [activeTerm, setActiveTerm] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const assignDefinition = (defIndex: number) => {
     if (checked || activeTerm === null) return;
@@ -111,6 +113,7 @@ export function MatchConcepts({
   const check = () => {
     setChecked(true);
     onResult?.(allCorrect);
+    reportAnswer(rootRef.current, { kind: 'match', id: String(hash('match' + (question ?? '') + JSON.stringify(pairs))), correct: allCorrect });
   };
 
   const reset = () => {
@@ -121,6 +124,8 @@ export function MatchConcepts({
 
   return (
     <div
+      ref={rootRef}
+      data-game-exercise=""
       className={cx(
         'brutal my-6 bg-surface p-5',
         className,

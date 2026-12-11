@@ -1,0 +1,31 @@
+---
+/**
+ * Progress hub (English): level, daily quests, chests, spaced-repetition
+ * review, blitz, achievements, course mastery and the thinking journal.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { PlayHub } from '@/components/react/game/PlayHub';
+import { getHubCourses } from '@/lib/game/hub-data';
+import { localizePath, alternates as alternatesFor } from '@/i18n/utils';
+import { gs } from '@/lib/game/strings';
+
+const lang = 'en' as const;
+const t = gs(lang);
+const courses = await getHubCourses(lang);
+const alts = alternatesFor(Astro.url).map((a) => ({ lang: a.lang, href: a.path }));
+---
+
+<BaseLayout
+  title={t.hubTitle}
+  description={t.hubSubtitle}
+  lang={lang}
+  alternates={alts}
+  noindex
+  mainClass="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-6"
+>
+  <header class="mb-6">
+    <h1 class="font-display text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">{t.hubTitle}</h1>
+    <p class="mt-2 max-w-2xl text-ink-600">{t.hubSubtitle}</p>
+  </header>
+  <PlayHub client:load lang={lang} courses={courses} catalogHref={localizePath('/catalog', lang)} />
+</BaseLayout>

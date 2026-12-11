@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { reportAnswer } from '@/lib/game/bus';
 import { cx } from '@/components/react/cx';
 import { hash, seededShuffle } from '@/components/react/shuffle';
 
@@ -95,6 +96,7 @@ export function Categorize({
   // assignment[itemIndex] = chosen bucket label (or null).
   const [assignment, setAssignment] = useState<(string | null)[]>(() => items.map(() => null));
   const [checked, setChecked] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const allAssigned = assignment.every((a) => a !== null);
   const correctCount = assignment.filter((a, i) => a === items[i].bucket).length;
@@ -112,6 +114,7 @@ export function Categorize({
   const check = () => {
     setChecked(true);
     onResult?.(allCorrect);
+    reportAnswer(rootRef.current, { kind: 'categorize', id: String(hash('categorize' + (question ?? '') + JSON.stringify(items))), correct: allCorrect });
   };
 
   const reset = () => {
@@ -121,6 +124,8 @@ export function Categorize({
 
   return (
     <div
+      ref={rootRef}
+      data-game-exercise=""
       className={cx(
         'brutal my-6 bg-surface p-5 sm:p-6',
         className,

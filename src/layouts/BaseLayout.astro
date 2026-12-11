@@ -8,6 +8,7 @@
 import Seo from '@/components/seo/Seo.astro';
 import Header from '@/components/ui/Header.astro';
 import Footer from '@/components/ui/Footer.astro';
+import { GameRoot } from '@/components/react/game/GameRoot';
 import { getLangFromUrl, useTranslations, type Lang } from '@/i18n/utils';
 import { versionedOgImagePath } from '@/lib/og-image';
 import '@/styles/global.css';
@@ -102,5 +103,6 @@ const seo = {
       <slot />
     </main>
     <Footer lang={lang} />
+    <GameRoot client:load lang={lang} />
   </body>
 </html>

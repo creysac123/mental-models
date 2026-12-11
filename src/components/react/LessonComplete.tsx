@@ -6,6 +6,7 @@ import {
   onProgressChange,
   setLessonFinished,
 } from '@/lib/progress';
+import { emitGame } from '@/lib/game/bus';
 
 /** Props for {@link LessonComplete}. */
 export interface LessonCompleteProps {
@@ -96,7 +97,10 @@ export function LessonComplete({
         ) : (
           <button
             type="button"
-            onClick={() => setLessonFinished(topicSlug, lessonSlug, true)}
+            onClick={() => {
+              setLessonFinished(topicSlug, lessonSlug, true);
+              emitGame({ type: 'lessonComplete' });
+            }}
             className="brutal-btn inline-flex items-center gap-2 bg-brand-600 px-5 py-2.5 font-display text-sm text-white hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           >
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

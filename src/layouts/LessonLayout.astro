@@ -8,6 +8,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import { LessonComplete } from '@/components/react';
+import { LessonCards } from '@/components/react/game/LessonCards';
 import { SITE } from '@/lib/site';
 import { useTranslations, localizePath, type Lang } from '@/i18n/utils';
 
@@ -111,10 +112,26 @@ const jsonLd = [
   jsonLd={jsonLd}
   mainClass="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6"
 >
-  <Breadcrumbs items={crumbs} />
+  <div data-lesson-crumbs>
+    <Breadcrumbs items={crumbs} />
+  </div>
+
+  <!-- Game context for the card-mode controller and GameRoot -->
+  <div
+    hidden
+    data-game-lesson
+    data-topic={topicSlug}
+    data-lesson={lessonSlug}
+    data-title={title}
+    data-course-href={topicHref}
+    data-next-href={next?.href ?? ''}
+    data-next-title={next?.title ?? ''}
+    data-lessons={JSON.stringify(courseLessonSlugs)}
+  >
+  </div>
 
   <!-- Article header -->
-  <header class="mt-6 max-w-3xl animate-fade-up">
+  <header data-lesson-header class="mt-6 max-w-3xl animate-fade-up">
     <p class="text-sm font-medium text-brand-700">
       <a href={topicHref} class="hover:underline">{topicTitle}</a>
     </p>
@@ -139,7 +156,7 @@ const jsonLd = [
 
   {
     toc.length > 0 && (
-      <details class="group mt-8 rounded-card bg-surface-sunken lg:hidden">
+      <details data-lesson-toc class="group mt-8 rounded-card bg-surface-sunken lg:hidden">
         <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-medium text-ink-800 [&::-webkit-details-marker]:hidden">
           {t('lesson.toc')}
           <svg viewBox="0 0 20 20" class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -168,15 +185,20 @@ const jsonLd = [
     )
   }
 
+  <!-- Card mode: one idea per screen (toggleable) -->
+  <div class="mt-8">
+    <LessonCards client:load lang={lang} topic={topicSlug} lesson={lessonSlug} />
+  </div>
+
   <!-- Body + TOC -->
-  <div class="mt-10 gap-12 sm:mt-14 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem]">
-    <article class="prose prose-lg prose-lesson">
+  <div data-lesson-grid class="mt-2 gap-12 sm:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem]">
+    <article data-lesson-body class="prose prose-lg prose-lesson">
       <slot />
     </article>
 
     {
       toc.length > 0 && (
-        <aside class="hidden lg:block">
+        <aside data-lesson-toc class="hidden lg:block">
           <nav aria-label={t('lesson.toc')} class="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain rounded-card bg-surface-sunken p-3">
             <p class="mb-3 px-3 text-sm font-semibold text-ink-800">
               {t('lesson.toc')}
@@ -204,6 +226,7 @@ const jsonLd = [
   </div>
 
   <!-- Per-lesson completion toggle (locale-agnostic, stored by bare slugs) -->
+  <div data-lesson-complete>
   <LessonComplete
     client:visible
     topicSlug={topicSlug}
@@ -213,6 +236,7 @@ const jsonLd = [
     finishedLabel={t('lesson.complete')}
     undoLabel={t('lesson.undoComplete')}
   />
+  </div>
 
   {
     toc.length > 0 && (
@@ -267,6 +291,7 @@ const jsonLd = [
   {
     (prev || next) && (
       <nav
+        data-lesson-pager
         aria-label={t('lesson.navigation')}
         class="mt-12 grid gap-4 sm:mt-16 sm:grid-cols-2"
       >
