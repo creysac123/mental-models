@@ -95,10 +95,27 @@ export function GameRoot({ lang }: { lang: string }) {
     window.setTimeout(() => setFloaters((fs) => fs.filter((v) => v.id !== f.id)), 1200);
   };
 
+  // At most two toasts on screen; the rest wait their turn, so a burst (a match
+  // ending with three achievements and a level-up) pops one after another
+  // instead of covering the page.
+  const toastQueue = useRef<{ item: Toast; ms: number }[]>([]);
+  const toastsShown = useRef(0);
+  const pumpToasts = () => {
+    while (toastsShown.current < 2 && toastQueue.current.length) {
+      const { item, ms } = toastQueue.current.shift()!;
+      toastsShown.current += 1;
+      setToasts((ts) => [...ts, item]);
+      window.setTimeout(() => {
+        toastsShown.current -= 1;
+        setToasts((ts) => ts.filter((v) => v.id !== item.id));
+        pumpToasts();
+      }, ms);
+    }
+  };
   const addToast = (toast: Omit<Toast, 'id'>, ms = 3200) => {
-    const item = { ...toast, id: ++seq };
-    setToasts((ts) => [...ts.slice(-3), item]);
-    window.setTimeout(() => setToasts((ts) => ts.filter((v) => v.id !== item.id)), ms);
+    toastQueue.current.push({ item: { ...toast, id: ++seq }, ms });
+    if (toastQueue.current.length > 6) toastQueue.current.splice(0, toastQueue.current.length - 6);
+    pumpToasts();
   };
 
   useEffect(() => {
@@ -328,7 +345,7 @@ export function GameRoot({ lang }: { lang: string }) {
       </div>
 
       {/* Toasts */}
-      <div className="pointer-events-none fixed inset-x-0 top-20 z-[160] flex flex-col items-center gap-2 px-4 sm:top-24" aria-live="polite">
+      <div className="game-toasts pointer-events-none fixed inset-x-0 top-20 z-[160] flex flex-col items-center gap-2 px-4 sm:top-24" aria-live="polite">
         {toasts.map((to) => (
           <div
             key={to.id}
@@ -471,6 +488,19 @@ function LessonDone({
       </dl>
 
       {m.chest && <Chest lang={lang} className="rounded-2xl bg-brand-50 p-4" />}
+
+      {m.firstTime && (
+        <a
+          href={hubHref}
+          className="game-pop flex items-center gap-3 rounded-2xl bg-ink-900 p-4 text-left text-slate-100 transition-colors hover:bg-ink-800"
+        >
+          <span className="text-3xl" aria-hidden>
+            ⚔️
+          </span>
+          <span className="min-w-0 flex-1 text-sm leading-snug">{t.weaponUp}</span>
+          <span className="shrink-0 rounded-pill bg-amber-400 px-3 py-1.5 font-display text-sm font-bold uppercase text-ink-900">{t.dropIn} →</span>
+        </a>
+      )}
 
       <div className="rounded-2xl bg-surface-sunken p-4">
         <p className="font-display text-sm font-bold text-ink-900">✍️ {t.reflectTitle}</p>

@@ -67,7 +67,10 @@ export type QuestId =
   | 'review'
   | 'perfect'
   | 'reflect'
-  | 'cards';
+  | 'cards'
+  | 'matches'
+  | 'kills'
+  | 'top10';
 
 export type ChestRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
@@ -132,6 +135,10 @@ export interface GameState {
     perfectLessons: number;
     blitzBest: number;
     zeroHeartRecoveries: number;
+    /** Last Mind Standing (battle royale) career. */
+    matches: number;
+    wins: number;
+    kills: number;
   };
   /** Bare topic slug → number of lessons finished there + last activity. */
   topics: Record<string, { lessons: number; lastAt: number }>;
@@ -208,4 +215,16 @@ export type GameEvent =
   | { type: 'buyFreeze' }
   | { type: 'buyHearts' }
   | { type: 'visit' }
-  | { type: 'settings'; patch: Partial<Settings> };
+  | { type: 'settings'; patch: Partial<Settings> }
+  | {
+      /** A finished Last Mind Standing match: XP, quests, and missed questions into the review deck. */
+      type: 'match';
+      xp: number;
+      answers: number;
+      correct: number;
+      kills: number;
+      placement: number;
+      won: boolean;
+      missed: { key: string; q: ReviewQuestion }[];
+    }
+  | { type: 'grant'; gems: number; chests: number; reason: string };

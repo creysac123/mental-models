@@ -185,3 +185,36 @@ describe('quests and deck', () => {
     expect(dayKey(T0)).toBe('2026-01-10');
   });
 });
+
+describe('battle royale bridge', () => {
+  const missed = {
+    key: 'inversion/01-x#abc',
+    q: { question: 'Q?', options: ['a', 'b'], correct: [1], topic: 'inversion', lesson: '01-x', href: '/inversion/01-x' },
+  };
+
+  test('every day has one learn quest and one battle quest', () => {
+    for (let d = 0; d < 30; d++) {
+      const ids = questsFor(dayKey(T0 + d * DAY), 3, 10).map((q) => q.id);
+      expect(ids.some((id) => id === 'lessons' || id === 'cards')).toBe(true);
+      expect(ids.some((id) => id === 'matches' || id === 'kills' || id === 'top10')).toBe(true);
+    }
+  });
+
+  test('a match pays XP, counts the career and sends missed questions to review', () => {
+    const { s } = run(initialState(T0), [
+      { type: 'match', xp: 80, answers: 12, correct: 9, kills: 4, placement: 1, won: true, missed: [missed] },
+    ]);
+    expect(s.xp).toBeGreaterThanOrEqual(80);
+    expect(s.stats).toMatchObject({ matches: 1, wins: 1, kills: 4, answers: 12, correct: 9 });
+    expect(s.deck[missed.key]).toBeDefined();
+    expect(dueCards(s, T0 + 60 * 60 * 1000)).toContain(missed.key);
+    expect(s.achievements.champion?.tier).toBe(1);
+  });
+
+  test('season rewards grant gems and chests', () => {
+    const base = initialState(T0);
+    const { s } = run(base, [{ type: 'grant', gems: 30, chests: 1, reason: 'pass' }]);
+    expect(s.gems).toBe(base.gems + 30);
+    expect(s.chests).toBe(base.chests + 1);
+  });
+});

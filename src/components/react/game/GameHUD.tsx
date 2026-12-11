@@ -118,6 +118,15 @@ export function GameHUD({ lang }: { lang: string }) {
           </span>
         )}
       </a>
+      <a
+        href={hub}
+        className="flex min-h-11 items-center gap-1 rounded-pill bg-ink-900 px-3 font-display text-sm font-bold uppercase tracking-wide text-amber-300 transition-colors hover:bg-ink-800"
+        title={t.playGameLong}
+      >
+        <span aria-hidden>⚔️</span>
+        <span className="hidden sm:inline">{t.playGame}</span>
+        <span className="sr-only sm:hidden">{t.playGameLong}</span>
+      </a>
       <button
         type="button"
         onClick={() => dispatch({ type: 'settings', patch: { sound: !s.settings.sound } })}

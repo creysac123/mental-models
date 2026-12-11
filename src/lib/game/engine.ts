@@ -6,6 +6,7 @@
 import { createEmptyCard, fsrs, Rating, type Card, type Grade } from 'ts-fsrs';
 import {
   ACHIEVEMENTS,
+  BATTLE_QUESTS,
   BOOST_MS,
   FREEZE_COST,
   HEART_REGEN_MS,
@@ -80,6 +81,9 @@ export function initialState(now: number): GameState {
       perfectLessons: 0,
       blitzBest: 0,
       zeroHeartRecoveries: 0,
+      matches: 0,
+      wins: 0,
+      kills: 0,
     },
     topics: {},
     lessonsPaid: {},
@@ -144,16 +148,19 @@ export function questsFor(day: string, level: number, deckSize: number): QuestSt
   };
   const pool = QUESTS.filter((q) => q.id !== 'review' || deckSize >= 5);
   const picked: QuestState[] = [];
-  // Always one "learn" quest so the day has a clear first move.
+  // Always one "learn" quest so the day has a clear first move, and one
+  // battle quest so reading and playing pull on each other.
   const learn = pool.filter((q) => q.id === 'lessons' || q.id === 'cards');
   const first = learn[Math.floor(next() * learn.length)];
-  const rest = pool.filter((q) => q.id !== first.id);
+  const battle = pool.filter((q) => BATTLE_QUESTS.includes(q.id));
+  const second = battle[Math.floor(next() * battle.length)];
+  const rest = pool.filter((q) => q.id !== first.id && !BATTLE_QUESTS.includes(q.id));
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
   const tierBias = level >= 15 ? 2 : level >= 6 ? 1 : 0;
-  for (const def of [first, ...rest]) {
+  for (const def of [first, second, ...rest]) {
     if (picked.length === 3) break;
     const roll = Math.floor(next() * 2);
     const idx = Math.min(def.targets.length - 1, Math.max(0, roll + tierBias - 1));
@@ -527,6 +534,40 @@ export function reduce(prev: GameState, event: GameEvent, now: number, rand: () 
       }
       break;
     }
+
+    case 'match': {
+      s.stats.matches += 1;
+      if (event.won) s.stats.wins += 1;
+      s.stats.kills += event.kills;
+      s.stats.answers += event.answers;
+      s.stats.correct += event.correct;
+      const d = today(s, now);
+      d.answers += event.answers;
+      d.correct += event.correct;
+      addXp(s, event.xp, 'match', now, rewards);
+      bumpQuest(s, 'matches', 1, rewards);
+      if (event.kills > 0) bumpQuest(s, 'kills', event.kills, rewards);
+      if (event.placement <= 10) bumpQuest(s, 'top10', 1, rewards);
+      if (event.correct > 0) bumpQuest(s, 'correct', event.correct, rewards);
+      // Every question that beat you in a fight comes back in review.
+      for (const m of event.missed) {
+        if (s.deck[m.key] || Object.keys(s.deck).length >= MAX_DECK) continue;
+        const fresh = fromCard(createEmptyCard(new Date(now)));
+        s.deck[m.key] = { card: schedule(fresh, Rating.Again, now), q: m.q };
+      }
+      break;
+    }
+
+    case 'grant':
+      if (event.gems > 0) {
+        s.gems += event.gems;
+        rewards.push({ type: 'gems', amount: event.gems, reason: event.reason });
+      }
+      if (event.chests > 0) {
+        s.chests += event.chests;
+        rewards.push({ type: 'chestEarned' });
+      }
+      break;
 
     case 'blitz':
       s.stats.blitzBest = Math.max(s.stats.blitzBest, event.score);

@@ -30,9 +30,12 @@ What you get out of the box:
 - 🔍 **SEO + Open Graph baked in** — canonical URLs, `hreflang`, JSON-LD, and auto-generated share images.
 - 🤖 **Autonomous builder** — an optional cron job that researches, writes, validates and commits the next course.
 - ⚡ **Static & fast** — Astro static output deployed on Cloudflare Pages.
+- ⚔️ **Last Mind Standing** — a battle-royale quiz at `/play`. 100 minds drop onto an island of
+  disciplines, every course is a weapon, and every shot is a question from the lessons. Ranks, a monthly
+  pass, a nemesis who comes back for you, and weapons that get stronger as you study.
 - 🎮 **Plays like a game** — card mode (one idea per screen), XP and combos, hearts, streaks with freezes,
-  daily quests, chests, spaced-repetition review (FSRS), a 60-second blitz, achievements and a progress hub at
-  `/play`. All client-side; see **[docs/GAMIFICATION.md](docs/GAMIFICATION.md)**.
+  daily quests, chests, spaced-repetition review (FSRS), a 60-second blitz and achievements. All
+  client-side; see **[docs/GAMIFICATION.md](docs/GAMIFICATION.md)**.
 
 The catalog is seeded with a build queue of the most important models (see
 `src/lib/upcoming.ts`) — they render as "Coming soon" nodes on the dependency graph until

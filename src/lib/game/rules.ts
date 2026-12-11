@@ -119,7 +119,10 @@ export type StatKey =
   | 'chests'
   | 'level'
   | 'blitzBest'
-  | 'zeroHeartRecoveries';
+  | 'zeroHeartRecoveries'
+  | 'matches'
+  | 'wins'
+  | 'kills';
 
 export interface AchievementDef {
   id: string;
@@ -149,6 +152,9 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'polymath', icon: '🕸️', stat: 'topics', tiers: [3, 10, 30, 70] },
   { id: 'climber', icon: '⛰️', stat: 'level', tiers: [5, 15, 30, 50] },
   { id: 'blitz', icon: '⏱️', stat: 'blitzBest', tiers: [5, 10, 15, 25] },
+  { id: 'champion', icon: '👑', stat: 'wins', tiers: [1, 5, 25, 100] },
+  { id: 'hunter', icon: '☠️', stat: 'kills', tiers: [10, 50, 250, 1000] },
+  { id: 'veteran', icon: '🪂', stat: 'matches', tiers: [1, 10, 50, 200] },
   { id: 'lucky', icon: '🎁', stat: 'chests', tiers: [1, 10, 50, 200], secret: true },
   { id: 'phoenix', icon: '🐦‍🔥', stat: 'zeroHeartRecoveries', tiers: [1, 5], secret: true },
 ];
@@ -170,7 +176,13 @@ export const QUESTS: QuestDef[] = [
   { id: 'perfect', targets: [1], gems: 25 },
   { id: 'reflect', targets: [1], gems: 15 },
   { id: 'cards', targets: [10, 20, 35], gems: 10 },
+  { id: 'matches', targets: [1, 2, 3], gems: 15 },
+  { id: 'kills', targets: [3, 6, 10], gems: 20 },
+  { id: 'top10', targets: [1, 2], gems: 25 },
 ];
+
+/** Quests that pull you into Last Mind Standing; each day has one. */
+export const BATTLE_QUESTS: QuestId[] = ['matches', 'kills', 'top10'];
 
 export const QUEST_ALL_BONUS = 40;
 

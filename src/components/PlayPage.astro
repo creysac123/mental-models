@@ -1,0 +1,40 @@
+---
+/**
+ * /play — Last Mind Standing, the battle-royale quiz built on every course.
+ * Rendered client-only: the game is a full-screen island over the site chrome,
+ * and the question bank streams in per region from /game/bank/{lang}/{region}.json.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { RoyaleApp } from '@/components/react/royale/RoyaleApp';
+import { getTopicMetas } from '@/lib/royale/topics';
+import { rs } from '@/lib/royale/strings';
+import { localizePath, alternates as alternatesFor, type Lang } from '@/i18n/utils';
+import '@fontsource-variable/teko';
+import '@/styles/royale.css';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = rs(lang);
+const topics = await getTopicMetas(lang);
+const alts = alternatesFor(Astro.url).map((a) => ({ lang: a.lang, href: a.path }));
+---
+
+<BaseLayout title={t.name} description={t.tagline} lang={lang} alternates={alts} noindex mainClass="min-h-[100dvh]">
+  <RoyaleApp
+    client:only="react"
+    lang={lang}
+    topics={topics}
+    catalogHref={localizePath('/catalog', lang)}
+    homeHref={localizePath('/', lang)}
+  >
+    <div slot="fallback" class="lms fixed inset-0 z-[100] grid place-items-center px-6 text-center">
+      <div>
+        <div class="lms-display text-6xl uppercase text-slate-100">{t.name}</div>
+        <div class="mt-3 text-sm text-slate-400">{t.loading}</div>
+      </div>
+    </div>
+  </RoyaleApp>
+</BaseLayout>
